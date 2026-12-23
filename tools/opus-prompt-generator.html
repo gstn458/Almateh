@@ -1,5 +1,6 @@
 <title>Opus Prompt Generator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A prompt generator for Claude Opus 5.5. You describe a task or paste an existing prompt, choose a new chat or a follow-up, and Opus 5.5 writes a ready-to-copy prompt with a recommended effort level, which you can tweak or undo. Sand and cobalt app window with the request on the left and the prompt on the right. Also called a prompt writer, prompt builder or prompt optimizer.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,7 +260,15 @@ details.why ul { margin: var(--s-3) 0 0; padding-left: var(--s-5); display: grid
 </opus_5_5_facts>
 
 <writing_rules>
-- Write to Claude in the second person. No filler openers like "You are a helpful AI assistant".
+- Write to Claude in the second person. No generic openers like "You are a helpful AI assistant", but a role the person gives Claude is never filler.
+- Keep the person's roles exactly as they set them. When the request speaks to "you" ("You are a grade 11 student...", "Act as a lawyer..."), that is the role the Claude receiving the prompt must play: keep it as "You are..." in the prompt. Never turn it into the person describing themselves ("I am a grade 11 student..."), and never swap it for a different role such as a tutor or coach. Only first-person text ("I am a student...") describes the person.
+- Keep the task the person asked for. Make it clearer and more complete; do not change what Claude is asked to do or produce.
+
+<example>
+Request: You are a nurse with 20 years on a cardiac ward. Explain my blood test results to me in plain words.
+Right: the prompt opens "You are a nurse with 20 years of experience on a cardiac ward..." and asks Claude, in that role, to explain the results.
+Wrong: "I am a nurse..." or "Act as a doctor explaining results to a nurse". Both change who is who.
+</example>
 - Use {{SNAKE_CASE}} placeholders, each in its own XML tag, for things only the person can supply (their document, their details, their code). Keep them few and obvious.
 - Infer a sensible audience, format, tone and length from the request instead of leaving gaps.
 - Match length to the task. A simple task gets a short prompt.
