@@ -1,6 +1,7 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Opus Prompt Generator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A prompt generator for Claude Opus 5.5. You describe a task or paste an existing prompt, choose a new chat or a follow-up, and Opus 5.5 writes a ready-to-copy prompt with a recommended effort level, which you can tweak or undo. Sand and cobalt app window with the request on the left and the prompt on the right. Also called a prompt writer, prompt builder or prompt optimizer.">
+<meta name="claude:search" content="A prompt generator for Claude Opus 5.5. You describe a task or paste an existing prompt, choose a new chat or a follow-up, and Opus 5.5 writes a ready-to-copy prompt with a recommended effort level, which you can tweak or undo. A private prompt history below lets you search, reopen and delete past prompts. Sand and cobalt app window with the request on the left and the prompt on the right. Also called a prompt writer, prompt builder or prompt optimizer.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,15 +89,15 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-bo
 @media (max-width: 639px) { .pane { padding: var(--s-4); } }
 
 .label { font: 500 var(--t-label)/1.3 var(--font-text); color: var(--muted); }
-textarea, input[type="text"] {
+textarea, input[type="text"], input[type="search"] {
   width: 100%; font: 400 var(--t-body)/1.5 var(--font-text); color: var(--ink); background: var(--bg);
   border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4);
   transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease);
 }
 textarea { min-height: 168px; resize: vertical; }
 input[type="text"] { height: 48px; }
-textarea:hover, input[type="text"]:hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); }
-textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 20%, transparent); transition-duration: var(--m-in); }
+textarea:hover, input[type="text"]:hover, input[type="search"]:hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); }
+textarea:focus, input[type="text"]:focus, input[type="search"]:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 20%, transparent); transition-duration: var(--m-in); }
 ::placeholder { color: var(--muted); opacity: 1; }
 
 .ideas { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -153,6 +154,22 @@ details.why ul { margin: var(--s-3) 0 0; padding-left: var(--s-5); display: grid
 .tweak .btn { height: 48px; }
 @media (max-width: 479px) { .tweak { grid-template-columns: minmax(0, 1fr); } }
 
+/* prompt history: one ruled list under the app window */
+.history { padding-top: var(--s-8); }
+.hist-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
+.hist-head h2 { margin: 0; font: 500 28px/1.15 var(--font-display); letter-spacing: -0.02em; }
+.hist-head p { margin: var(--s-1) 0 0; font-size: var(--t-small); }
+.hist-head input { width: min(100%, 320px); height: 44px; }
+.hist-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.hist-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); border-bottom: 1px solid var(--line); }
+.hist-open { display: grid; gap: 2px; text-align: left; background: none; border: 0; padding: var(--s-4) var(--s-2); margin-left: calc(-1 * var(--s-2)); color: var(--ink); font: inherit; cursor: pointer; border-radius: var(--r-sm); transition: background-color var(--m-out) var(--m-ease); min-width: 0; }
+.hist-open:hover { background: color-mix(in oklab, var(--bg) 92%, var(--ink)); transition-duration: var(--m-in); }
+.hist-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-meta { font-size: var(--t-small); }
+.hist-del[data-armed] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hist-empty { margin: 0; padding: var(--s-5) 0; border-top: 1px solid var(--line-strong); }
+#histMore { margin-top: var(--s-4); }
+
 .foot { padding-block: var(--s-6) var(--s-7); }
 .foot p { margin: 0; font-size: var(--t-small); color: var(--ink); }
 
@@ -183,7 +200,7 @@ details.why ul { margin: var(--s-3) 0 0; padding-left: var(--s-5); display: grid
     <div class="wrap">
       <div class="app">
         <form class="pane" id="form" novalidate>
-          <div class="pane__head"><h2 class="pane__title" id="inTitle">Task description</h2></div>
+          <div class="pane__head"><h2 class="pane__title" id="inTitle">Task description</h2><button type="button" class="btn btn--secondary btn--sm" id="newBtn">New prompt</button></div>
           <div class="seg" role="group" aria-label="Kind of prompt">
             <button type="button" id="modeNew" aria-pressed="true">New chat</button>
             <button type="button" id="modeFollow" aria-pressed="false">Follow-up</button>
@@ -228,6 +245,22 @@ details.why ul { margin: var(--s-3) 0 0; padding-left: var(--s-5); display: grid
           </form>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="history" aria-labelledby="histTitle">
+    <div class="wrap">
+      <div class="hist-head">
+        <div>
+          <h2 id="histTitle">Prompt history</h2>
+          <p id="histWhere">Every prompt you write is saved here, newest first.</p>
+        </div>
+        <input type="search" id="histSearch" placeholder="Search your prompts" aria-label="Search your prompts">
+      </div>
+      <p class="msg" id="histNote" role="status" hidden></p>
+      <ul class="hist-list" id="histList"></ul>
+      <p class="hist-empty" id="histEmpty" hidden></p>
+      <button type="button" class="btn btn--secondary btn--sm" id="histMore" hidden>Show more</button>
     </div>
   </section>
 </main>
@@ -327,7 +360,7 @@ effort: low
 - It asks for a short, polite email that still makes clear the repair is urgent.
 </notes>`;
 
-  const state = { sample: null, checked: false, ready: null, ctl: null, raw: "", parsed: null, prevRaw: "", ask: "", ctx: "", mode: "new", reqMode: "new" };
+  const state = { sample: null, checked: false, ready: null, ctl: null, raw: "", parsed: null, prevRaw: "", entryId: null, ask: "", ctx: "", mode: "new", reqMode: "new" };
 
   // ---------- Parsing & rendering ----------
   function section(text, tag) {
@@ -506,6 +539,7 @@ effort: medium
       state.ctl = null;
       busy(false);
       render(false);
+      recordHistory(false);
       save();
       return;
     }
@@ -520,6 +554,7 @@ effort: medium
       state.prevRaw = isUpdate ? before.raw : "";
       if (res.truncated) msg.textContent = "The prompt was cut off before the end. Try again, or ask for something shorter.";
       else if (res.modelApplied !== MODEL && res.modelTierApplied !== "complex") msg.textContent = "Opus 5.5 wasn't available on your plan, so a different Claude model wrote this one.";
+      recordHistory(isUpdate);
       save();
     } catch (e) {
       const code = e && e.code;
@@ -536,7 +571,7 @@ effort: medium
     }
   }
 
-  function save() { store.set("opg.last", { ask: state.ask, ctx: state.ctx, mode: state.reqMode, raw: state.raw }); }
+  function save() { store.set("opg.last", { ask: state.ask, ctx: state.ctx, mode: state.reqMode, raw: state.raw, entryId: state.entryId }); }
 
   function setMode(mode) {
     state.mode = mode;
@@ -595,6 +630,13 @@ effort: medium
     if (!state.prevRaw) return;
     state.raw = state.prevRaw;
     state.prevRaw = "";
+    const entry = hist.items.find((x) => x.id === state.entryId);
+    if (entry && Array.isArray(entry.versions) && entry.versions.length > 1) {
+      const versions = entry.versions.slice(0, -1);
+      state.raw = versions[versions.length - 1];
+      state.prevRaw = versions.length > 1 ? versions[versions.length - 2] : "";
+      putEntry({ ...entry, versions, updated: Date.now() });
+    }
     state.parsed = parse(state.raw, true);
     $("formMsg").className = "msg"; $("formMsg").textContent = "Back to the version before your last change.";
     render(false);
@@ -625,6 +667,7 @@ effort: medium
   if (last && last.raw) {
     state.ask = last.ask || ""; state.raw = last.raw;
     state.ctx = last.ctx || ""; state.reqMode = last.mode === "follow" ? "follow" : "new";
+    state.entryId = last.entryId || null;
   }
   else { state.ask = FIRST_ASK; state.raw = FIRST_RAW; }
   setMode(state.reqMode);
@@ -633,9 +676,173 @@ effort: medium
   state.parsed = parse(state.raw, true);
   render(false);
 
+  // ---------- Prompt history ----------
+  // In Claude: one document per prompt in this viewer's private area of the page's database
+  // (data/users/<id>/...), so it follows them across devices and nobody else can read it.
+  // Elsewhere: the same entries in this browser's storage.
+  const HIST_KEY = "opg.history";
+  const PAGE = 30;
+  const hist = { col: null, where: "local", items: [], shown: PAGE, chains: {}, armed: null, armTimer: null };
+  const newId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function histNote(text, isErr) {
+    const n = $("histNote");
+    n.hidden = !text; n.textContent = text || ""; n.className = isErr ? "msg err" : "msg";
+  }
+  function putEntry(entry) {
+    const i = hist.items.findIndex((x) => x.id === entry.id);
+    if (i >= 0) hist.items[i] = entry; else hist.items.unshift(entry);
+    hist.items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    renderHistory();
+    if (hist.where === "local") { store.set(HIST_KEY, hist.items.slice(0, 200)); return; }
+    const { id, ...body } = entry;
+    // one write at a time per document
+    hist.chains[id] = (hist.chains[id] || Promise.resolve())
+      .then(() => hist.col.doc(id).set(body))
+      .catch((e) => histNote(e && e.code === "quota_exceeded"
+        ? "Your history is full. Delete some old prompts to save new ones."
+        : "This prompt couldn't be saved to your history. It is still on screen.", true));
+  }
+  function dropEntry(id) {
+    hist.items = hist.items.filter((x) => x.id !== id);
+    if (state.entryId === id) { state.entryId = null; save(); }
+    renderHistory();
+    if (hist.where === "local") { store.set(HIST_KEY, hist.items); return; }
+    hist.chains[id] = (hist.chains[id] || Promise.resolve())
+      .then(() => hist.col.doc(id).delete())
+      .catch(() => histNote("That prompt couldn't be deleted. Try again.", true));
+  }
+  function recordHistory(isUpdate) {
+    if (!state.parsed?.prompt) return;
+    const now = Date.now();
+    const cur = isUpdate && hist.items.find((x) => x.id === state.entryId);
+    if (cur) {
+      const versions = [...(cur.versions || []), state.raw].slice(-8);
+      putEntry({ ...cur, versions, updated: now });
+      return;
+    }
+    state.entryId = newId();
+    putEntry({ id: state.entryId, ts: now, updated: now, mode: state.reqMode,
+      ask: state.ask.slice(0, 20000), ctx: state.ctx.slice(0, 20000), versions: [state.raw] });
+  }
+  function openEntry(id) {
+    const e = hist.items.find((x) => x.id === id);
+    if (!e || !e.versions?.length || state.ctl) return;
+    state.entryId = id;
+    state.reqMode = e.mode === "follow" ? "follow" : "new";
+    state.ask = String(e.ask || ""); state.ctx = String(e.ctx || "");
+    state.raw = String(e.versions[e.versions.length - 1]);
+    state.prevRaw = e.versions.length > 1 ? String(e.versions[e.versions.length - 2]) : "";
+    state.parsed = parse(state.raw, true);
+    setMode(state.reqMode);
+    $("ask").value = state.ask; $("ctx").value = state.ctx;
+    $("formMsg").className = "msg"; $("formMsg").textContent = "";
+    render(false); save(); renderHistory();
+    document.querySelector(".app").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function when(ts) {
+    const d = new Date(ts), now = new Date();
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 864e5);
+    const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    if (diff === 0) return "Today, " + time;
+    if (diff === 1) return "Yesterday, " + time;
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  }
+  function renderHistory() {
+    const q = $("histSearch").value.trim().toLowerCase();
+    const match = q ? hist.items.filter((e) => (String(e.ask || "") + "\n" + String((e.versions || []).slice(-1)[0] || "")).toLowerCase().includes(q)) : hist.items;
+    const list = $("histList");
+    list.textContent = "";
+    match.slice(0, hist.shown).forEach((e) => {
+      const li = document.createElement("li");
+      if (e.id === state.entryId) li.setAttribute("aria-current", "true");
+      const open = document.createElement("button");
+      open.type = "button"; open.className = "hist-open"; open.dataset.id = e.id;
+      const t = document.createElement("span"); t.className = "hist-title";
+      t.textContent = String(e.ask || "Untitled prompt").replace(/\s+/g, " ").slice(0, 140);
+      const m = document.createElement("span"); m.className = "hist-meta";
+      const n = (e.versions || []).length;
+      m.textContent = [e.mode === "follow" ? "Follow-up" : "New chat", when(e.updated || e.ts), n > 1 ? n + " versions" : "", e.id === state.entryId ? "Open now" : ""].filter(Boolean).join(" · ");
+      open.append(t, m);
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn--secondary btn--sm hist-del"; del.dataset.id = e.id;
+      del.textContent = hist.armed === e.id ? "Confirm delete" : "Delete";
+      if (hist.armed === e.id) del.dataset.armed = "";
+      del.setAttribute("aria-label", (hist.armed === e.id ? "Confirm delete: " : "Delete: ") + t.textContent);
+      li.append(open, del);
+      list.append(li);
+    });
+    const empty = $("histEmpty");
+    empty.hidden = match.length > 0;
+    empty.textContent = q ? "No saved prompt matches that search." : "Nothing here yet. Write a prompt and it will be saved here.";
+    $("histMore").hidden = match.length <= hist.shown;
+  }
+  $("histList").addEventListener("click", (ev) => {
+    const open = ev.target.closest(".hist-open");
+    if (open) { openEntry(open.dataset.id); return; }
+    const del = ev.target.closest(".hist-del");
+    if (!del) return;
+    const id = del.dataset.id;
+    clearTimeout(hist.armTimer);
+    if (hist.armed === id) { hist.armed = null; dropEntry(id); return; }
+    hist.armed = id;
+    hist.armTimer = setTimeout(() => { hist.armed = null; renderHistory(); }, 4000);
+    renderHistory();
+  });
+  $("histSearch").addEventListener("input", () => { hist.shown = PAGE; renderHistory(); });
+  $("histMore").addEventListener("click", () => { hist.shown += PAGE; renderHistory(); });
+  $("newBtn").addEventListener("click", () => {
+    if (state.ctl) return;
+    state.entryId = null; state.raw = ""; state.parsed = null; state.prevRaw = ""; state.ask = ""; state.ctx = "";
+    $("ask").value = ""; $("ctx").value = ""; $("tweak").value = "";
+    $("formMsg").className = "msg"; $("formMsg").textContent = "";
+    render(false); save(); renderHistory();
+    $("ask").focus();
+  });
+
+  function startLocalHistory(why) {
+    hist.where = "local";
+    hist.items = (store.get(HIST_KEY, []) || []).filter((x) => x && x.id && Array.isArray(x.versions));
+    $("histWhere").textContent = why;
+    // a prompt from before history existed becomes its first entry
+    if (!hist.items.length && last && last.raw && last.raw !== FIRST_RAW && !last.entryId) recordFromLast();
+    renderHistory();
+  }
+  function recordFromLast() {
+    state.entryId = newId();
+    putEntry({ id: state.entryId, ts: Date.now(), updated: Date.now(), mode: state.reqMode, ask: state.ask, ctx: state.ctx, versions: [state.raw] });
+    save();
+  }
+  async function startHistory() {
+    renderHistory();
+    const c = window.claude && typeof window.claude.use === "function" ? window.claude : null;
+    try {
+      const [db, user] = c ? await Promise.all([c.use("db"), c.use("user")]) : [null, null];
+      const uid = db && user ? await user.id() : null;
+      if (!uid) { startLocalHistory("Saved in this browser only, because Claude isn't connected here."); return; }
+      hist.col = db.doc("data/users/" + uid + "/prompt-generator").collection("history");
+      hist.where = "db";
+      $("histWhere").textContent = "Every prompt you write is saved here, newest first. Only you can see it.";
+      let first = true;
+      hist.col.orderBy("ts", "desc").limit(500).onSnapshot((snap) => {
+        hist.items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => Array.isArray(x.versions));
+        renderHistory();
+        if (first && !snap.metadata.fromCache) {
+          first = false;
+          if (!hist.items.length && last && last.raw && last.raw !== FIRST_RAW && !last.entryId) recordFromLast();
+        }
+      }, () => { hist.col = null; startLocalHistory("Your saved history can't be reached right now, so new prompts are kept in this browser."); });
+    } catch {
+      startLocalHistory("Saved in this browser only.");
+    }
+  }
+  startHistory();
+
   const use = window.claude && typeof window.claude.use === "function" ? window.claude.use("sample") : Promise.resolve(null);
   state.ready = Promise.resolve(use)
     .then((s) => { state.sample = s || null; }, () => { state.sample = null; })
     .then(() => { state.checked = true; render(false); });
 })();
 </script>
+</body></html>
