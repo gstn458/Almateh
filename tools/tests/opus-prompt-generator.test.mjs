@@ -46,7 +46,7 @@ const mock = (cfg) => `(() => {
     for (let t = 0; t < (step.wait || 30); t += 10) { await wait(10); gone(); }
     if (step.err) throw { code: step.err, message: 'x', text: step.partial };
     if (step.text) o.onText?.({ text: step.text, delta: step.text });
-    return { text: step.text, truncated: !!step.cut, modelTierApplied: step.tier || 'complex', modelApplied: step.tier ? undefined : 'claude-opus-5-5' };
+    return { text: step.text, truncated: !!step.cut, modelTierApplied: step.tier || 'complex', modelApplied: step.tier ? undefined : o.model };
   };
   if (cfg.claude) window.claude = { use: async (n) => { await wait(cfg.connect || 0); return n === 'sample' ? sample : cfg.db && n === 'db' ? db : cfg.db && n === 'user' ? { id: async () => 'U1' } : null; } };
 })();`;
@@ -163,7 +163,8 @@ await write(pg, 'Write a haiku about rain', { text: reply('Write a haiku about r
 const MD = '# Rain\n\nSoft **rain** falls\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<img src=x onerror="window.__xss=1"><script>window.__xss=1</' + 'script><a href="javascript:window.__xss=1">bad</a> [ok](https://example.com)';
 await queue(pg, { text: MD });
 await pg.click('#tryBtn'); await pause(pg, 500);
-check('trying sends the prompt itself to Opus 5.5', (await sent(pg)) === 'Write a haiku about rain.' && (await pg.evaluate(() => window.__opts.at(-1))).model === 'claude-opus-5-5');
+check('trying sends the prompt itself to Opus 5.6', (await sent(pg)) === 'Write a haiku about rain.' && (await pg.evaluate(() => window.__opts.at(-1))).model === 'claude-opus-5-6');
+check('the answer is labelled with the model that gave it', (await T(pg, '#ansTitle')) === 'Answer from Opus 5.6', await T(pg, '#ansTitle'));
 check('extra-high effort runs at the highest the page can ask for', (await pg.evaluate(() => window.__opts.at(-1))).effort === 'high');
 if (libs) {
   const a = await pg.evaluate(() => { const r = document.querySelector('#answer').shadowRoot; return { h: r.querySelector('h1')?.textContent, li: r.querySelectorAll('li').length, td: r.querySelectorAll('td').length, bad: r.querySelectorAll('img,script,[onerror],a[href^="java"]').length, link: r.querySelector('a[href]')?.target, x: window.__xss }; });
@@ -208,6 +209,18 @@ await pg.context().close();
 pg = await open({ offline: true });
 await write(pg, 'x', { text: reply('X') }); await queue(pg, { text: '**plain** <b>text</b>' }); await pg.click('#tryBtn'); await pause(pg, 300);
 check('without the formatter the answer shows as plain text', (await answer(pg)) === '**plain** <b>text</b>', await answer(pg));
+await pg.context().close();
+
+// ---------- Which model answered ----------
+pg = await open({}, { seed: { __db: { 'data/users/U1/prompt-generator/history/o': { ts: 1, updated: 1, mode: 'new', ask: 'Tried on 5.5', ctx: '', tried: true, versions: [reply('OLD')] }, 'data/users/U1/prompt-generator/extras/o': { answer: { text: 'old answer', prompt: 'OLD', key: 'x', effort: 'low', note: '' } } } } });
+await pg.click('.hist-open'); await pause(pg, 250);
+check('an answer saved before the switch keeps its own label', (await T(pg, '#ansTitle')) === 'Answer from Opus 5.5' && (await answer(pg)).includes('old answer'), await T(pg, '#ansTitle'));
+await write(pg, 'x', { text: reply('X'), tier: 'complex' });
+check('says when 5.6 was not confirmed for writing', (await T(pg, '#formMsg')).includes("didn't confirm Opus 5.6"), await T(pg, '#formMsg'));
+await queue(pg, { text: 'A', tier: 'default' }); await pg.click('#tryBtn'); await pause(pg, 250);
+check('and when another model answered, without claiming 5.6', (await T(pg, '#ansMsg')).includes("wasn't available") && (await T(pg, '#ansTitle')) === "Claude's answer", await T(pg, '#ansTitle'));
+const g = await sent(pg, 0);
+check('the writer is briefed on Opus 5.6', ['claude-opus-5-6', 'about 70% of it', 'just under the limit', 'already writes concisely', 'work the calculation out', 'can be too brief'].every((x) => g.includes(x)) && !g.includes('5.5'));
 await pg.context().close();
 
 // ---------- Files ----------

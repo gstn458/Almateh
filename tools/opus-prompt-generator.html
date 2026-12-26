@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Opus Prompt Generator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A prompt generator for Claude Opus 5.5. You describe a task, paste an existing prompt or attach a PDF, Word or text file, and Opus 5.5 writes a ready-to-copy prompt. You type into its blanks, tap quick questions to sharpen it, try it in place, improve it from the answer and write follow-ups. A private history keeps every prompt, version and answer. Sand and cobalt app window. Also called a prompt writer, prompt builder or prompt optimizer.">
+<meta name="claude:search" content="A prompt generator for Claude Opus 5.6. You describe a task, paste an existing prompt or attach a PDF, Word or text file, and Opus 5.6 writes a ready-to-copy prompt. You type into its blanks, tap quick questions to sharpen it, try it in place, improve it from the answer and write follow-ups. A private history keeps every prompt, version and answer. Sand and cobalt app window. Also called a prompt writer, prompt builder or prompt optimizer.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -230,15 +230,15 @@ details.why ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid
 <header class="nav">
   <div class="wrap">
     <span class="nav__logo"><span class="mark--initial" aria-hidden="true">O</span>Opus Prompt Generator</span>
-    <span class="nav__fact">Runs on Claude Opus 5.5</span>
+    <span class="nav__fact">Runs on Claude Opus 5.6</span>
   </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>Prompt writer for Claude Opus 5.5</h1>
-      <p>Describe a task, or paste a prompt you already have. You get one written the way Opus 5.5 reads best. Fill in the blanks, try it here, and copy it.</p>
+      <h1>Prompt writer for Claude Opus 5.6</h1>
+      <p>Describe a task, or paste a prompt you already have. You get one written the way Opus 5.6 reads best. Fill in the blanks, try it here, and copy it.</p>
     </div>
   </section>
 
@@ -268,12 +268,12 @@ details.why ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid
             <input type="file" id="filePick" multiple hidden accept=".pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.html,.htm,.rtf,.tex,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rb,.rs,.php,.swift,.kt,.sql,.css,.yaml,.yml,.log,text/*">
           </div>
           <p class="msg" id="formMsg" role="status"></p>
-          <p class="msg" id="connMsg" hidden>Claude isn't connected in this view, so you'll get a basic template. Open this page in Claude to have Opus 5.5 write your prompts.</p>
+          <p class="msg" id="connMsg" hidden>Claude isn't connected in this view, so you'll get a basic template. Open this page in Claude to have Opus 5.6 write your prompts.</p>
         </form>
 
         <section class="pane pane--out" id="outPane" aria-labelledby="outTitle">
           <div class="pane__head" id="outHead">
-            <h2 class="pane__title" id="outTitle">Opus 5.5 prompt</h2>
+            <h2 class="pane__title" id="outTitle">Your prompt</h2>
             <div class="steps" id="steps" role="group" aria-label="Versions" hidden>
               <button type="button" class="btn btn--icon btn--sm" id="prevV" aria-label="Previous version" title="Previous version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
               <span id="stepText"></span>
@@ -319,7 +319,7 @@ details.why ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid
 
         <section class="pane pane--answer" id="answerPane" aria-labelledby="ansTitle" hidden>
           <div class="pane__head">
-            <h2 class="pane__title" id="ansTitle">Opus 5.5's answer</h2>
+            <h2 class="pane__title" id="ansTitle">Answer</h2>
             <div class="btn-row">
               <button type="button" class="btn btn--secondary btn--sm" id="ansStop" hidden>Stop</button>
               <button type="button" class="btn btn--secondary btn--sm" id="ansCopy">Copy answer</button>
@@ -357,7 +357,7 @@ details.why ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid
 
 <script>
 (() => {
-  const MODEL = "claude-opus-5-5";
+  const MODEL = "claude-opus-5-6", NAME = "Opus 5.6";
   const $ = (id) => document.getElementById(id);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -366,18 +366,25 @@ details.why ul { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid
   };
 
   // ---------- What the generator is told ----------
-  const GUIDE = `You are an expert prompt engineer. You write prompts for Claude Opus 5.5 (API model id claude-opus-5-5). Turn what the person gives you into one ready-to-use prompt that gets an excellent result from Opus 5.5 on the first run. The person may know nothing about prompting, so make every decision for them.
+  const GUIDE = `You are an expert prompt engineer. You write prompts for Claude Opus 5.6 (API model id claude-opus-5-6). Turn what the person gives you into one ready-to-use prompt that gets an excellent result from Opus 5.6 on the first run. The person may know nothing about prompting, so make every decision for them.
 
-<opus_5_5_facts>
+<opus_5_6_facts>
 - It always thinks before answering; the "effort" setting (low, medium, high, xhigh, max; default medium) controls how deeply. So the prompt should not ask it to "think step by step" or show its reasoning unless visible reasoning is part of the deliverable.
+- Effort hardly changes how long the reply is. Set the length in the prompt.
 - It follows instructions precisely and literally. Capitalized MUST/NEVER, repeated warnings and step-by-step micromanagement make it over-apply rules. Write calm, direct instructions and give the reason behind each important constraint.
 - It works best when the prompt states the goal, who the result is for and what they will do with it, the context it cannot infer, what a good result looks like, and the hard constraints, then leaves the method to it.
-- Vague quality words ("make it engaging") just swap one default for another. Name concrete things to include or avoid.
-- It uses little markdown by default. Say when headings, lists or tables are wanted rather than banning formatting.
-- Assistant prefill is not supported. Describe the output format in words, with a template when the shape matters.
+- It already writes concisely. Leave out "be concise" and "be brief", and never ask for fragments, dropped words or clipped grammar: it does exactly that and the result is hard to read. When a style matters, describe it for the one piece being written.
+- It can be too brief where completeness matters, such as study notes, a legal or contract review, or a record people will rely on. There, say what the reader will use it for and that leaving a point out loses it for them, and let the body run as long as the material needs.
+- It can run slightly over a word limit. When a limit is strict, give the number, say it is a hard maximum, and ask it to aim for about 70% of it. For an assignment, an application or a form, where the space is worth using, or when editing the person's own text, ask it to stay just under the limit instead.
+- Asked for only a number, it can skip steps and slip. When the result depends on a calculation, ask it to work the calculation out before giving the figure.
+- Its time estimates assume that it does the work itself. When people will do the work, say so and ask for a timeline for them.
+- With documents or search to read, it can read more than the task needs. Say what to look for, and that the reader sees only the final answer, so anything useful it found has to be in there.
+- Vague quality words ("make it engaging", "avoid a generic look") just swap one default for another. Name concrete things to include or avoid.
+- Say when headings, lists or tables are wanted rather than banning formatting.
+- Assistant prefill and temperature settings are not supported. Describe the output format in words, with a template when the shape matters.
 - Separate material from instructions with XML tags. Put long material first and the task at the end.
-- When writing quality matters, ask for plain, direct sentences without flourish.
-</opus_5_5_facts>
+Use only the points that matter for this task. Most prompts need a few of them, and a line that doesn't change the result is better left out.
+</opus_5_6_facts>
 
 <who_is_who>
 - Write to Claude in the second person. No generic openers like "You are a helpful AI assistant", but a role the person gives Claude is never filler.
@@ -406,7 +413,7 @@ Reply in exactly this structure, with nothing before or after it:
 (the complete prompt, ready to paste)
 </prompt>
 <settings>
-effort: (low, medium, high, xhigh or max: low for quick simple tasks, medium for everyday writing and analysis, high for hard reasoning, code or long documents, xhigh for long multi-step or agentic work)
+effort: (low, medium, high, xhigh or max. Start from medium, which suits most writing, analysis and everyday code. low for quick, well-specified tasks; high for hard reasoning, hard code or research; xhigh only for the hardest long multi-step work)
 </settings>
 <questions>
 - (0 to 3 lines, each: a short question | option | option | option. You have already made the best guess in the prompt, so ask only where a different answer would really change it: who it is for, how long, which of two readings is right. Give 2 to 4 options of 1 to 5 words. Never ask for something that is already a placeholder or already answered. Leave this empty when nothing important is open.)
@@ -440,8 +447,8 @@ The person is partway through a conversation with Claude and will send this prom
     },
   };
   const MODE_TEXT = {
-    new: { title: "Task description", label: "What should Claude do?", ph: "Write a friendly email asking my landlord to fix the heating", out: "Opus 5.5 prompt" },
-    follow: { title: "Follow-up", label: "What should Claude do next?", ph: "Make the email shorter and mention I've already asked once by phone", out: "Opus 5.5 follow-up" },
+    new: { title: "Task description", label: "What should Claude do?", ph: "Write a friendly email asking my landlord to fix the heating", out: "Your prompt" },
+    follow: { title: "Follow-up", label: "What should Claude do next?", ph: "Make the email shorter and mention I've already asked once by phone", out: "Your follow-up" },
   };
 
   const FIRST_ASK = "Write a friendly email asking my landlord to fix the heating";
@@ -722,7 +729,7 @@ effort: low
     clearInterval(waitTimer);
     if (!on) return;
     const t0 = Date.now();
-    waitTimer = setInterval(() => { const el = $("waiting"); if (el && Date.now() - t0 > 6000) el.textContent = "Opus 5.5 is thinking it through. This can take up to a minute."; }, 1000);
+    waitTimer = setInterval(() => { const el = $("waiting"); if (el && Date.now() - t0 > 6000) el.textContent = `${NAME} is thinking it through. This can take up to a minute.`; }, 1000);
   }
   function renderSheet(streaming) {
     const p = state.parsed, sheet = $("sheet");
@@ -732,7 +739,7 @@ effort: low
     if (!p || !p.prompt) {
       const d = document.createElement("div"); d.className = "empty";
       const t = document.createElement("p");
-      if (streaming) { const s = document.createElement("span"); s.id = "waiting"; s.textContent = "Opus 5.5 is reading your request"; const c = document.createElement("span"); c.className = "caret"; t.append(s, c); }
+      if (streaming) { const s = document.createElement("span"); s.id = "waiting"; s.textContent = `${NAME} is reading your request`; const c = document.createElement("span"); c.className = "caret"; t.append(s, c); }
       else t.textContent = "Your prompt appears here.";
       d.append(t); sheet.append(d);
       return;
@@ -819,7 +826,7 @@ effort: low
 ${state.ask}
 </request>${files}
 
-The request is either a description of something the person wants Claude to do, or an existing prompt they want improved. If it's a description, write a prompt for it. If it's an existing prompt, rewrite it for Opus 5.5: keep its purpose, its inputs (in their original variable syntax) and its output format, and remove what Opus 5.5 doesn't need, such as "think step by step", shouted rules, or temperature settings.`;
+The request is either a description of something the person wants Claude to do, or an existing prompt they want improved. If it's a description, write a prompt for it. If it's an existing prompt, rewrite it for Opus 5.6: keep its purpose, its inputs (in their original variable syntax) and its output format, and remove what Opus 5.6 doesn't need, such as "think step by step", "be concise", shouted rules, or temperature settings. A prompt that is already good for a recent Claude model needs only a light touch.`;
   }
   const newRequest = () => `${GUIDE}\n\n${requestBlock()}`;
   function updateRequest(change, answers) {
@@ -830,7 +837,7 @@ The request is either a description of something the person wants Claude to do, 
     const say = change ? `\n\n<change>\n${change}\n</change>` : "";
     return `${GUIDE}\n\n${requestBlock()}\n\n<current_prompt>\n${state.parsed?.prompt || ""}\n</current_prompt>${seen}${known}${picked}${say}
 
-You already wrote the prompt in <current_prompt> for this request. The person may have edited it since, and their edits stand. Now revise it to do what ${change && answers.length ? "<change> and <answers> say" : change ? "<change> says" : "<answers> say"}. Change only what that calls for and keep the rest word for word, including the names of placeholders that stay.${seen ? " <answer_it_gave> is what Opus 5.5 answered when the person tried the prompt. If the change describes a problem with that answer, fix the prompt so that the next answer won't have it." : ""} Reply in the same structure.`;
+You already wrote the prompt in <current_prompt> for this request. The person may have edited it since, and their edits stand. Now revise it to do what ${change && answers.length ? "<change> and <answers> say" : change ? "<change> says" : "<answers> say"}. Change only what that calls for and keep the rest word for word, including the names of placeholders that stay.${seen ? " <answer_it_gave> is what ${NAME} answered when the person tried the prompt. If the change describes a problem with that answer, fix the prompt so that the next answer won't have it." : ""} Reply in the same structure.`;
   }
 
   // Used only when this page can't reach Claude.
@@ -841,9 +848,15 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
       prompt: follow ? `${t}${end} Keep everything else from your last answer as it is, and give me the full updated version.`
         : `${t}${end}\n\nBefore you start, think about who this is for and what they need from it, and write for them. Use plain, direct sentences. If you need something only I can give you, ask me for it in one short question.`,
       effort: "medium", questions: [],
-      notes: [`This is a basic version made without Claude. Open this page in Claude to get a ${follow ? "follow-up" : "full prompt"} written by Opus 5.5.`],
+      notes: [`This is a basic version made without Claude. Open this page in Claude to get a ${follow ? "follow-up" : "full prompt"} written by ${NAME}.`],
     });
   }
+
+  // Claude falls back to another model without an error, so say when 5.6 didn't confirm.
+  const swapped = (res, did) => res.modelTierApplied === "complex"
+    ? `Claude didn't confirm ${NAME} for this, so your plan's top model ${did}. That may be an earlier Opus.`
+    : `${NAME} wasn't available on your plan, so a different Claude model ${did}.`;
+  const answerTitle = (t) => { const m = /^claude-opus-(\d+)-(\d+)$/.exec(t.model || ""); return m ? `Answer from Opus ${m[1]}.${m[2]}` : t.busy ? `Answer from ${NAME}` : "Claude's answer"; };
 
   function errorText(code) {
     switch (code) {
@@ -890,7 +903,7 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
         raw = res.text;
         if (!parse(raw, true).prompt) throw { code: "empty_completion" };
         if (res.truncated) say(slot, "The prompt was cut off before the end. Try again, or ask for something shorter.", true);
-        else if (res.modelApplied !== MODEL && res.modelTierApplied !== "complex") say(slot, "Opus 5.5 wasn't available on your plan, so a different Claude model wrote this one.");
+        else if (res.modelApplied !== MODEL) say(slot, swapped(res, "wrote this one"));
       }
       raw = placeFiles(raw, newFiles);
       state.versions = kind === "update" ? [...before.versions, raw].slice(-20) : [raw];
@@ -1073,10 +1086,11 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
     $("tryBtn").disabled = !!(t && t.busy);
     $("tweak").placeholder = t && !t.busy && t.text ? "What should change?" : "Change something, e.g. make it shorter";
     if (!t) return;
+    $("ansTitle").textContent = answerTitle(t);
     $("ansStop").hidden = !t.busy;
     $("ansCopy").hidden = $("ansFollow").hidden = t.busy || !t.text;
     const old = !t.busy && t.text && !state.ctl && t.key !== print(finalPrompt());
-    say("ansMsg", t.error || (t.busy ? (t.text ? "Answering…" : "Opus 5.5 is working on it. This can take up to a minute.") : old ? "This answer is from before your last change. Try the prompt again to see the new one." : t.note || (t.effort ? `Answered at ${t.effort} effort.` : "")), !!t.error);
+    say("ansMsg", t.error || (t.busy ? (t.text ? "Answering…" : `${NAME} is working on it. This can take up to a minute.`) : old ? "This answer is from before your last change. Try the prompt again to see the new one." : t.note || (t.effort ? `Answered at ${t.effort} effort.` : "")), !!t.error);
     $("answer").hidden = !t.text;
     if (t.text && paintId !== t.text) { paintId = t.text; paintAnswer(t.text); }
   }
@@ -1103,7 +1117,8 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
       const res = await state.sample(messagesFor(prompt), { model: MODEL, modelTier: "complex", effort, cache: false, signal: job.ctl.signal, onText: ({ text }) => { job.text = text; show(); } });
       job.text = res.text;
       if (res.truncated) job.note = "The answer reached the length limit here, so it stops early. In Claude you can ask it to continue.";
-      else if (res.modelApplied !== MODEL && res.modelTierApplied !== "complex") job.note = "Opus 5.5 wasn't available on your plan, so a different Claude model answered.";
+      else if (res.modelApplied !== MODEL) job.note = swapped(res, "answered");
+      job.model = res.modelApplied === MODEL ? MODEL : "";
     } catch (e) {
       const code = e && e.code;
       job.text = code === "refused" ? "" : (e && e.text) || job.text;
@@ -1113,7 +1128,7 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
     if (!job.text && !job.error) delete tries[id];
     show(); if (!tries[id] && state.entryId === id) renderAnswer();
     if (job.text && !job.error) {
-      saveExtras(id, { answer: { text: job.text.slice(0, 80000), prompt: job.prompt.length < 60000 ? job.prompt : "", key: job.key, effort: job.effort, note: job.note } });
+      saveExtras(id, { answer: { text: job.text.slice(0, 80000), prompt: job.prompt.length < 60000 ? job.prompt : "", key: job.key, effort: job.effort, note: job.note, model: job.model } });
       const en = entry(id); if (en && !en.tried) putEntry({ ...en, tried: true });
       if (state.entryId === id) $("live").textContent = "The answer is ready.";
     }
@@ -1219,7 +1234,7 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
     state.qa = Array.isArray(x.qa) ? x.qa : [];
     state.files = Object.entries(state.fills).filter(([, f]) => f.file && f.text).map(([ph, f]) => ({ ph, text: f.text, label: f.label, file: true, cut: f.cut }));
     if (x.answer?.text && !tries[state.entryId]) {
-      tries[state.entryId] = { ...x.answer, prompt: x.answer.prompt || "", busy: false, error: "" };
+      tries[state.entryId] = { model: "claude-opus-5-5", ...x.answer, prompt: x.answer.prompt || "", busy: false, error: "" };
       Promise.all([load(LIBS.marked), load(LIBS.purify)]).then(() => { paintId = 0; renderAnswer(); }, () => {});
     }
     renderFiles();
@@ -1227,7 +1242,7 @@ You already wrote the prompt in <current_prompt> for this request. The person ma
   async function openEntry(id) {
     const e = entry(id);
     if (!e || !e.versions?.length) return;
-    if (state.ctl) { say("histNote", "Opus 5.5 is still writing. Let it finish, or stop it, before opening another prompt."); return; }
+    if (state.ctl) { say("histNote", "Claude is still writing. Let it finish, or stop it, before opening another prompt."); return; }
     keepEdit();
     say("histNote", ""); say("formMsg", ""); say("outMsg", "");
     Object.assign(state, blankPrompt(), {
